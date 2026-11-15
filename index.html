@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark"><meta name="theme-color" content="#0e0a1f">
+<title>PDT</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0e0a1f;color:#9a91c2;font:15px system-ui,sans-serif;text-align:center;padding:24px;box-sizing:border-box}</style>
+</head><body><p id="m">Открываю пульт…</p>
+<script>
+// Main Mini App бота PDT. Адрес туннеля пульта меняется — сервер кладёт текущий в url.txt этого репо.
+// Берём его через API (без кэша Pages) и переходим, сохраняя #tgWebAppData — по нему пульт пускает владельца.
+const R = "McFluury-1337/pdt-open";
+const srcs = [`https://api.github.com/repos/${R}/contents/url.txt?t=${Date.now()}`,
+              `https://raw.githubusercontent.com/${R}/main/url.txt?t=${Date.now()}`];
+(async () => {
+  for (const u of srcs) {
+    try {
+      const r = await fetch(u, {headers: u.includes("api.github") ? {Accept: "application/vnd.github.raw"} : {}, cache: "no-store"});
+      const url = (await r.text()).trim();
+      if (r.ok && /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(url)) {
+        location.replace(url + "/" + location.search + location.hash);
+        return;
+      }
+    } catch (e) {}
+  }
+  document.getElementById("m").textContent = "Пульт сейчас недоступен. Откройте его кнопкой «PDT» внизу чата.";
+})();
+</script></body></html>
